@@ -1,0 +1,24 @@
+# The example custom env in src/rl/envs/go_to_target.py: a swerve-like robot drives to a target and stops.
+# Copy this file when you make your own env.
+name: go_to_target
+env: GoToTarget-v0
+env_kwargs:               # passed to GoToTargetEnv(...)
+  max_speed: 4.0
+  max_accel: 8.0
+algo: PPO
+policy: MlpPolicy
+total_timesteps: 500_000
+n_envs: 16
+device: cpu
+seed: 0
+algo_kwargs:
+  n_steps: 512
+  batch_size: 1024
+  n_epochs: 10
+  learning_rate: 3.0e-4
+  gamma: 0.99
+  ent_coef: 0.0
+  policy_kwargs:
+    net_arch: [128, 128]  # hidden layer sizes of the policy and value networks
+eval_freq: 25_000
+eval_episodes: 20

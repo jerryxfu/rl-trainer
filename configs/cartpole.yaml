@@ -1,0 +1,18 @@
+# Classic first RL problem: balance a pole on a cart. Solved = return 500. Trains in ~1 minute on CPU.
+name: cartpole
+env: CartPole-v1
+algo: PPO
+policy: MlpPolicy
+total_timesteps: 100_000
+n_envs: 8                 # parallel copies of the env; more = more data per update
+device: cpu               # small MLPs are faster on CPU than GPU
+seed: 0
+algo_kwargs:              # passed straight to PPO(...): https://stable-baselines3.readthedocs.io/en/master/modules/ppo.html
+  n_steps: 256            # steps per env before each update (x n_envs = batch of experience)
+  batch_size: 256
+  n_epochs: 10
+  learning_rate: 3.0e-4
+  gamma: 0.99             # how much future reward matters (0.99 ~ looks 100 steps ahead)
+  ent_coef: 0.0           # raise (e.g. 0.01) for more exploration
+eval_freq: 10_000         # evaluate every N total steps; best policy saved as best_model.zip
+eval_episodes: 10

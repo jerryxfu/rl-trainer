@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.ruff_cache/
+.pytest_cache/
+
+# Outputs (models, TensorBoard logs, videos)
+runs/
+*.mp4
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
+
+# MuJoCo warning log
+MUJOCO_LOG.TXT
