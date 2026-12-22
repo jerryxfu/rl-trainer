@@ -27,8 +27,10 @@ def main():
 
     cfg = load_config(args.run_dir / "config.yaml")
     render = args.show or args.record
-    env = load_normalization(args.run_dir, make_env(cfg, n_envs=1, seed=cfg["seed"] + 2000, render=render))
+    env = make_env(cfg, n_envs=1, seed=cfg["seed"] + 2000, render=render)
     model_path = args.run_dir / f"{args.model}.zip" if "/" not in args.model else Path(args.model)
+    if cfg["normalize"]:
+        env = load_normalization(model_path, env)
     model = get_algo(cfg["algo"]).load(model_path, device="cpu")
 
     writer = None

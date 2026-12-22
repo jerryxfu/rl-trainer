@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 import stable_baselines3 as sb3
@@ -90,11 +91,21 @@ def make_env(cfg: dict, n_envs: int | None = None, seed: int | None = None, rend
     )
 
 
-def load_normalization(run_dir: Path, env: VecEnv) -> VecEnv:
-    """Wrap an eval env with the observation stats saved during training (if normalize was on)."""
-    stats = run_dir / "vecnormalize.pkl"
+def stats_path(model_path: Path) -> Path:
+    """Where a model's normalization stats are: best_model.zip -> best_model_vecnormalize.pkl.
+
+    Checkpoints use the names SB3 gives them: rl_model_5000_steps.zip -> rl_model_vecnormalize_5000_steps.pkl
+    """
+    name = model_path.name.removesuffix(".zip")
+    m = re.fullmatch(r"(.+)_(\d+_steps)", name)
+    return model_path.with_name(f"{m[1]}_vecnormalize_{m[2]}.pkl" if m else f"{name}_vecnormalize.pkl")
+
+
+def load_normalization(model_path: Path, env: VecEnv) -> VecEnv:
+    """Wrap an eval env with the observation stats this model was saved with (for normalize: true)."""
+    stats = stats_path(model_path)
     if not stats.exists():
-        return env
+        raise SystemExit(f"{model_path.name} was trained with normalize: true, but {stats} is missing")
     env = VecNormalize.load(str(stats), env)
     env.training = False  # freeze the stats
     env.norm_reward = False  # report real rewards

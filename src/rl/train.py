@@ -7,7 +7,7 @@ Each run gets its own folder, runs/<name>_<date-time>/, containing:
     config.yaml        the exact config used (re-run or compare later)
     best_model.zip     best policy according to the periodic evaluations
     final_model.zip    policy at the end of training
-    vecnormalize.pkl   observation normalization stats (only if normalize: true)
+    *_vecnormalize.pkl observation normalization stats of each model (only if normalize: true)
     tb/                TensorBoard logs:  uv run tensorboard --logdir runs
 """
 
@@ -16,10 +16,23 @@ import time
 from pathlib import Path
 
 import yaml
-from stable_baselines3.common.callbacks import CheckpointCallback, EvalCallback
+from stable_baselines3.common.callbacks import BaseCallback, CheckpointCallback, EvalCallback
 from stable_baselines3.common.vec_env import VecNormalize
 
-from rl.common import get_algo, load_config, make_env
+from rl.common import get_algo, load_config, make_env, stats_path
+
+
+class SaveStatsOnBest(BaseCallback):
+    """Save the normalization stats with each new best model. The stats keep changing during training,
+    and a policy only works with the ones it was saved with."""
+
+    def __init__(self, path: Path):
+        super().__init__()
+        self.path = path
+
+    def _on_step(self) -> bool:
+        self.model.get_vec_normalize_env().save(str(self.path))
+        return True
 
 
 def train(cfg: dict) -> Path:
@@ -50,6 +63,9 @@ def train(cfg: dict) -> Path:
         EvalCallback(
             eval_env,
             best_model_save_path=str(run_dir),
+            callback_on_new_best=SaveStatsOnBest(stats_path(run_dir / "best_model.zip"))
+            if cfg["normalize"]
+            else None,
             log_path=str(run_dir / "eval"),
             eval_freq=max(cfg["eval_freq"] // n, 1),
             n_eval_episodes=cfg["eval_episodes"],
@@ -69,7 +85,7 @@ def train(cfg: dict) -> Path:
         print("\nStopped early; saving what we have.")
     model.save(run_dir / "final_model")
     if cfg["normalize"]:
-        env.save(str(run_dir / "vecnormalize.pkl"))
+        env.save(str(stats_path(run_dir / "final_model.zip")))
     env.close()
     eval_env.close()
     return run_dir

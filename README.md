@@ -88,7 +88,7 @@ Other built-in envs to try: `LunarLander-v3` (needs `gymnasium[box2d]`), `Pendul
 ## Tips (RL is finicky)
 
 - **Reward design is most of the work.** Agents exploit any loophole. Watch videos of what they actually do, not just the score.
-- **Keep observations and actions scaled to about [-1, 1].** If you can't, set `normalize: true` in the config.
+- **Keep observations and actions scaled to about [-1, 1].** If you can't, set `normalize: true` in the config. Each saved model then has its own `*_vecnormalize.pkl` next to it: keep the two together, the model doesn't work without it.
 - **Run several seeds** (`seed=1`, `seed=2`, ...) before trusting a result. One lucky run means nothing.
 - **Start with the easiest version** of your task (no obstacles, short distances) and make it harder once that works.
 - **Small networks train faster on CPU.** Use `device: cpu` for PPO with MLPs. The GPU helps for SAC, image observations, or big networks.
